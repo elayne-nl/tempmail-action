@@ -1,0 +1,67 @@
+name: tempmail.nl test inbox
+description: Create a test inbox, or wait for a mail in it and fail the job when its deliverability score is too low.
+branding: { icon: mail, color: blue }
+
+inputs:
+  api-key:
+    description: tempmail.nl API key (store it as a secret)
+    required: true
+  mode:
+    description: '"create" makes an inbox; "check" waits for a mail and checks it'
+    default: create
+  namespace:
+    description: Namespace slug (create); default is your first one
+    default: ''
+  address:
+    description: Inbox address (check)
+    default: ''
+  subject:
+    description: Only mail whose subject contains this (check)
+    default: ''
+  since:
+    description: ISO 8601; only mail after this moment (check). Default is 10 minutes ago.
+    default: ''
+  timeout:
+    description: Seconds to wait for the mail (check)
+    default: '120'
+  min-score:
+    description: Fail when the deliverability score (0-10) is lower (check); empty to skip
+    default: '8'
+  share:
+    description: '"true" creates a public report link (no mail content) and puts it in the job summary (check)'
+    default: 'true'
+  base-url:
+    description: API host
+    default: https://tempmail.nl
+
+outputs:
+  address:
+    description: The inbox address (create)
+    value: ${{ steps.run.outputs.address }}
+  message-id:
+    description: Id of the mail that arrived (check)
+    value: ${{ steps.run.outputs.message-id }}
+  score:
+    description: Deliverability score 0-10 (check)
+    value: ${{ steps.run.outputs.score }}
+  report-url:
+    description: Public report link when share is true (check)
+    value: ${{ steps.run.outputs.report-url }}
+
+runs:
+  using: composite
+  steps:
+    - id: run
+      shell: bash
+      env:
+        TM_KEY: ${{ inputs.api-key }}
+        TM_MODE: ${{ inputs.mode }}
+        TM_NAMESPACE: ${{ inputs.namespace }}
+        TM_ADDRESS: ${{ inputs.address }}
+        TM_SUBJECT: ${{ inputs.subject }}
+        TM_SINCE: ${{ inputs.since }}
+        TM_TIMEOUT: ${{ inputs.timeout }}
+        TM_MIN: ${{ inputs.min-score }}
+        TM_SHARE: ${{ inputs.share }}
+        TM_BASE: ${{ inputs.base-url }}
+      run: bash "${{ github.action_path }}/run.sh"

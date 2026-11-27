@@ -1,0 +1,10 @@
+# Releases are tags: vX.Y.Z plus a moving major tag (v1) that users reference.
+name: CI
+on: { push: { branches: [main] }, pull_request: {} }
+permissions: { contents: read }
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash -n run.sh && shellcheck run.sh
